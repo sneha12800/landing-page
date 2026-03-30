@@ -84,7 +84,7 @@ export default function Facilities() {
   };
 
   return (
-    <section className="py-24 relative overflow-hidden" style={{ background: '#00674F' }}>
+    <section className="py-24 relative overflow-hidden" style={{ background: '#40916C' }}>
       <div className="max-w-7xl mx-auto px-6">
         
         <div className="text-center max-w-2xl mx-auto mb-16">

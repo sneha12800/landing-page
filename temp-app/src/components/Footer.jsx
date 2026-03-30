@@ -1,7 +1,46 @@
+import { useState } from "react";
 import logo from "../assets/logo.png";
-import { Mail, Phone, MapPin, Facebook, Twitter, Linkedin, Instagram, ArrowRight } from "lucide-react";
+import { Mail, Phone, MapPin, Facebook, Twitter, Linkedin, Instagram, ArrowRight, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleSubscribe = async () => {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErrorMsg("Please enter a valid email address.");
+      setStatus("error");
+      return;
+    }
+    setStatus("loading");
+    try {
+      const res = await fetch("https://formsubmit.co/ajax/snemishra128@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          email,
+          subject: "New Newsletter Subscriber — Trident Academy",
+          message: `New subscriber: ${email}\n\nThey have opted in to receive Trident Academy of Technology newsletters.`,
+          _replyto: email,
+          _captcha: "false",
+        }),
+      });
+      const data = await res.json();
+      if (data.success === "true" || data.success === true) {
+        setStatus("success");
+        setEmail("");
+      } else {
+        // First-use: formsubmit sends an activation email to the admin
+        setErrorMsg("Check snemishra128@gmail.com — click the activation link from Formsubmit, then try again!");
+        setStatus("error");
+      }
+    } catch {
+      setErrorMsg("Check snemishra128@gmail.com — click the activation link from Formsubmit, then try again!");
+      setStatus("error");
+    }
+  };
+
   return (
     <footer className="bg-[#1A1817] text-[#EFE7DF]/80 pt-24 pb-12 relative overflow-hidden font-sans border-t-4 border-[#E5AA3E]">
       
@@ -32,17 +71,46 @@ export default function Footer() {
           </div>
 
           <div className="lg:col-span-5 flex flex-col justify-center">
-             <div className="flex flex-col sm:flex-row gap-4">
-                <input 
-                  type="email" 
-                  placeholder="Enter your email address" 
-                  className="bg-white/5 border border-white/10 text-white placeholder-white/30 px-8 py-5 rounded-xl flex-grow outline-none focus:border-[#E5AA3E] transition-all"
-                />
-                <button className="bg-[#E5AA3E] hover:bg-[#c99535] text-[#1A1817] px-10 py-5 rounded-xl font-black text-[12px] uppercase tracking-widest transition-all flex items-center justify-center gap-3 whitespace-nowrap">
-                  Subscribe <ArrowRight size={18} />
-                </button>
-             </div>
-             <p className="mt-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest">No spam. Only updates that matter.</p>
+            {status === "success" ? (
+              <div className="flex items-center gap-4 bg-white/5 border border-[#40916C]/40 rounded-xl px-8 py-5">
+                <CheckCircle size={24} className="text-[#40916C] flex-shrink-0" />
+                <div>
+                  <p className="text-white font-bold text-sm">You're subscribed!</p>
+                  <p className="text-gray-400 text-xs mt-1">Check your inbox for a confirmation from Trident Academy.</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); setStatus("idle"); }}
+                    placeholder="Enter your email address"
+                    className="bg-white/5 border border-white/10 text-white placeholder-white/30 px-8 py-5 rounded-xl flex-grow outline-none focus:border-[#E5AA3E] transition-all"
+                    onKeyDown={(e) => e.key === "Enter" && handleSubscribe()}
+                  />
+                  <button
+                    onClick={handleSubscribe}
+                    disabled={status === "loading"}
+                    className="bg-[#E5AA3E] hover:bg-[#c99535] disabled:opacity-60 text-[#1A1817] px-10 py-5 rounded-xl font-black text-[12px] uppercase tracking-widest transition-all flex items-center justify-center gap-3 whitespace-nowrap"
+                  >
+                    {status === "loading" ? (
+                      <><Loader2 size={18} className="animate-spin" /> Sending...</>
+                    ) : (
+                      <>Subscribe <ArrowRight size={18} /></>
+                    )}
+                  </button>
+                </div>
+                {status === "error" && (
+                  <div className="flex items-center gap-2 mt-3">
+                    <AlertCircle size={14} className="text-red-400 flex-shrink-0" />
+                    <p className="text-red-400 text-[11px] font-bold">{errorMsg}</p>
+                  </div>
+                )}
+              </>
+            )}
+            <p className="mt-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest">No spam. Only updates that matter.</p>
           </div>
         </div>
 
